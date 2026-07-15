@@ -1,0 +1,1457 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+    <title>Stream · ADC</title>
+    <!-- Font Awesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <!-- Great Vibes Font -->
+    <link href="https://fonts.googleapis.com/css2?family=Great+Vibes&display=swap" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+        }
+        body {
+            background: #0a0f1a;
+            color: #fff;
+        }
+        ::-webkit-scrollbar { width: 6px; height: 6px; }
+        ::-webkit-scrollbar-track { background: #1a1f2a; }
+        ::-webkit-scrollbar-thumb { background: #2a6fdb; border-radius: 12px; }
+
+        /* HEADER — fully responsive */
+        .navbar {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 80px;
+            padding: 0 20px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 1000;
+            transition: background 0.3s ease, backdrop-filter 0.3s, box-shadow 0.3s;
+            background: transparent;
+            backdrop-filter: none;
+            box-shadow: none;
+        }
+        .navbar.scrolled {
+            background: #071B3B;
+            backdrop-filter: blur(12px);
+            box-shadow: 0 8px 24px rgba(0,0,0,0.5);
+        }
+        .nav-inner {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            width: 100%;
+            max-width: 1200px;
+        }
+        .nav-left {
+            display: flex;
+            align-items: center;
+            gap: 200px;
+        }
+
+      
+        .logo img {
+            height:150px;
+            width: auto;
+            display: block;
+           filter: grayscale(100%) brightness(0) invert(1); 
+        margin-left:-30px;
+          
+        }
+        .nav-links {
+            display: flex;
+            gap: 28px;
+            list-style: none;
+            margin: 0;
+        }
+        .nav-links li a {
+            text-decoration: none;
+            color: #fff;
+            font-weight:900;
+            font-size: 1rem;
+            padding: 8px 18px;
+            border-radius: 40px;
+            transition: all 0.3s ease;
+            background: transparent;
+            white-space: nowrap;
+            
+        }
+        .nav-links li a.active {
+            border: 2px solid #fff;
+            color: #fff;
+            border-radius: 40px;
+        }
+        .nav-links li a:not(.active):hover {
+            background: #1a5fd0;
+            color: #fff;
+            transition: 0.3s;
+        }
+        .nav-right {
+            display: flex;
+            align-items: center;
+            gap: 24px;
+        }
+        .nav-right i {
+            font-size: 1.2rem;
+            color: #ccc;
+            cursor: pointer;
+            transition: 0.2s;
+        }
+        .nav-right i:hover { color: #fff; }
+        .signin-btn {
+            border: 2px solid #fff;
+            padding: 10px 24px;
+            border-radius: 40px;
+            font-weight: 700;
+            font-size: 0.9rem;
+           color:#fff;
+           background: transparent;
+            
+            transition: 0.2s;
+            cursor: pointer;
+        }
+        .signin-btn:hover { background: #2a7af0; }
+
+        /* Hamburger Menu Button */
+        .hamburger {
+            display: none;
+            flex-direction: column;
+            gap: 5px;
+            cursor: pointer;
+            padding: 5px;
+            z-index: 1001;
+            background: none;
+            border: none;
+        }
+        .hamburger span {
+            display: block;
+            width: 28px;
+            height: 3px;
+            background: #fff;
+            border-radius: 3px;
+            transition: all 0.3s ease;
+        }
+        .hamburger.active span:nth-child(1) {
+            transform: rotate(45deg) translate(5px, 6px);
+        }
+        .hamburger.active span:nth-child(2) {
+            opacity: 0;
+        }
+        .hamburger.active span:nth-child(3) {
+            transform: rotate(-45deg) translate(5px, -6px);
+        }
+
+        /* Mobile Nav Overlay */
+        .mobile-nav-overlay {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(7, 27, 59, 0.95);
+            backdrop-filter: blur(12px);
+            z-index: 999;
+            justify-content: center;
+            align-items: center;
+            opacity: 0;
+            transition: opacity 0.3s ease;
+        }
+        .mobile-nav-overlay.active {
+            display: flex;
+            opacity: 1;
+        }
+        .mobile-nav-links {
+            list-style: none;
+            display: flex;
+            flex-direction: column;
+            gap: 24px;
+            align-items: center;
+        }
+        .mobile-nav-links li a {
+            text-decoration: none;
+            color: #fff;
+            font-weight: 700;
+            font-size: 1.8rem;
+            padding: 12px 24px;
+            border-radius: 40px;
+            transition: all 0.3s ease;
+            background: transparent;
+        }
+        .mobile-nav-links li a.active {
+            background: #1a5fd0;
+            color: #fff;
+        }
+        .mobile-nav-links li a:not(.active):hover {
+            background: #1a5fd0;
+            color: #fff;
+        }
+
+        /* HERO */
+        .hero {
+            width: 100%;
+            height: 650px;
+            position: relative;
+            overflow: hidden;
+            background: #0b1424;
+        }
+        .hero-slider {
+            position: relative;
+            width: 100%;
+            height: 100%;
+        }
+        .hero-slide {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-size: cover;
+            background-position: center;
+            opacity: 0;
+            transition: opacity 0.8s ease-in-out;
+            z-index: 1;
+        }
+        .hero-slide.active {
+            opacity: 1;
+            z-index: 2;
+        }
+        .hero-slide video {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            position: absolute;
+            top: 0;
+            left: 0;
+        }
+        .hero-slide .overlay {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 70%;
+            height: 100%;
+            background: linear-gradient(to right, rgba(0, 0, 0, 0.8) 0%, rgba(0, 0, 0, 0) 100%);
+            z-index: 1;
+            pointer-events: none;
+        }
+        .hero-slide.video-slide .overlay {
+            background: linear-gradient(to right, rgba(0, 0, 0, 0.92) 0%, rgba(0, 0, 0, 0.4) 60%, rgba(0, 0, 0, 0) 100%);
+            width: 85%;
+        }
+        .hero-content {
+            position: absolute;
+            bottom: 140px;
+            left: 48px;
+            z-index: 2;
+            max-width: 520px;
+        }
+        .hero-content .badge {
+            font-size: 0.9rem;
+            color: #aac9ff;
+            letter-spacing: 1px;
+            background: rgba(0,0,0,0.3);
+            display: inline-block;
+            padding: 4px 14px;
+            border-radius: 40px;
+            backdrop-filter: blur(4px);
+        }
+        .hero-content h1 {
+            font-size: 3rem;
+            font-weight: 700;
+            margin: 12px 0 12px;
+            line-height: 1.1;
+            text-shadow: 0 4px 20px rgba(0,0,0,0.6);
+        }
+        .hero-content h1.great-vibes {
+            font-family: 'Great Vibes', cursive;
+            font-weight: 400;
+            font-size: 4.2rem;
+            letter-spacing: 2px;
+            text-shadow: 0 4px 30px rgba(0,0,0,0.7);
+        }
+        .hero-content p {
+            font-size: 1rem;
+            color: #e0e8f0;
+            max-width: 400px;
+            margin-bottom: 24px;
+            text-shadow: 0 2px 12px rgba(0,0,0,0.5);
+        }
+        .hero-buttons {
+            display: flex;
+            gap: 14px;
+            flex-wrap: wrap;
+        }
+        .btn-primary, .btn-secondary {
+            padding: 12px 30px;
+            border-radius: 60px;
+            font-weight: 700;
+            font-size: 0.95rem;
+            border: none;
+            cursor: pointer;
+            transition: 0.2s;
+            display: inline-flex;
+            align-items: center;
+            gap: 10px;
+        }
+        .btn-primary { background: #1a5fd0; color: #fff; }
+        .btn-primary:hover { background: #2f72e0; transform: scale(1.02); }
+        .btn-secondary { background: rgba(255,255,255,0.15); color: #fff; backdrop-filter: blur(6px); }
+        .btn-secondary:hover { background: rgba(255,255,255,0.25); }
+
+        .hero-nav {
+            position: absolute;
+            width: 100%;
+            top: 50%;
+            transform: translateY(-50%);
+            display: flex;
+            justify-content: space-between;
+            padding: 0 20px;
+            z-index: 10;
+            pointer-events: none;
+        }
+        .hero-nav button {
+            pointer-events: auto;
+            background: rgba(0,0,0,0.4);
+            backdrop-filter: blur(4px);
+            border: none;
+            color: #fff;
+            font-size: 2rem;
+            padding: 8px 16px;
+            border-radius: 60px;
+            cursor: pointer;
+            transition: 0.2s;
+        }
+        .hero-nav button:hover { background: #1a5fd0; }
+        .hero-dots {
+            position: absolute;
+            bottom: 120px;
+            left: 48px;
+            display: flex;
+            gap: 10px;
+            z-index: 10;
+        }
+        .hero-dots span {
+            width: 10px;
+            height: 10px;
+            background: rgba(255,255,255,0.3);
+            border-radius: 20px;
+            cursor: pointer;
+            transition: 0.2s;
+        }
+        .hero-dots span.active { background: #1a5fd0; width: 28px; }
+
+        /* CHANNEL NAVIGATION */
+        .channel-nav {
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            width: 100%;
+            height: 100px;
+            background:#1a1f2a;
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+          border-top: 2px solid #071B3B;
+            z-index: 20;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 0 20px;
+            animation: fadeInUp 0.6s ease-out;
+        }
+        @keyframes fadeInUp {
+            0% { opacity: 0; transform: translateY(20px); }
+            100% { opacity: 1; transform: translateY(0); }
+        }
+        .channel-scroll {
+            display: flex;
+            gap: 18px;
+            align-items: center;
+            justify-content: center;
+            max-width: 100%;
+            overflow-x: auto;
+            scroll-snap-type: x mandatory;
+            scrollbar-width: none;
+            -ms-overflow-style: none;
+            padding: 8px 4px;
+        }
+        .channel-scroll::-webkit-scrollbar { display: none; }
+        .channel-item {
+            flex: 0 0 130px;
+            min-width: 80px;
+            height: 60px;
+            border: 1px solid rgba(255,255,255,0.2);
+            border-radius: 10px;
+            background: transparent;
+            color: #fff;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            scroll-snap-align: start;
+            padding: 6px 10px;
+            text-align: center;
+            margin: 20px;
+
+        }
+        .channel-item .icon { font-size: 1.3rem; line-height: 1.2; }
+        .channel-item .label { font-size: 1.25rem; font-weight: 600; letter-spacing: 0.3px; margin-top: 2px; }
+        .channel-item .sub { font-size: 0.55rem; opacity: 0.5; font-weight: 400; letter-spacing: 0.5px; text-transform: uppercase; }
+        .channel-item:hover {
+            transform: translateY(-6px) scale(1.05);
+            border-color: #4CAF50;
+            box-shadow: 0 8px 24px rgba(76, 175, 80, 0.25);
+        }
+        .channel-item.active {
+            
+            color: #fff;
+              background: linear-gradient(
+    145deg,
+    rgba(59,130,246,.25),
+    rgba(14,165,233,.15)
+  );
+
+  backdrop-filter: blur(18px);
+  border: 1px solid rgba(255,255,255,.15);
+
+  box-shadow:
+    inset 0 1px 1px rgba(255,255,255,.15),
+    0 8px 30px rgba(37,99,235,.35),
+    0 0 50px rgba(14,165,233,.2);
+
+  transition: all 0.3s ease;
+
+
+            transform: translateY(-4px) scale(1.03);
+        }
+        .channel-item.active .sub { opacity: 0.8; color: #e8f5e9; }
+
+        /* CONTENT RAILS — 4 cards per row */
+        .section {
+            padding: 32px 40px 16px 40px;
+            max-width: 1440px;
+            margin: 0 auto;
+        }
+        .section-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 12px;
+        }
+        .section-header h2 {
+            font-weight: 700;
+            font-size: 1.5rem;
+            letter-spacing: -0.3px;
+        }
+        .section-header a {
+            color: #8ab0ff;
+            text-decoration: none;
+            font-weight: 600;
+            font-size: 0.9rem;
+        }
+        .carousel-wrapper {
+            position: relative;
+            overflow: visible;
+            padding: 0 60px;
+        }
+        .carousel-container {
+            display: flex;
+            gap: 20px;
+            overflow-x: auto;
+            scroll-behavior: smooth;
+            padding: 8px 4px 20px 4px;
+            scrollbar-width: none;
+            -ms-overflow-style: none;
+            scroll-snap-type: x mandatory;
+            position: relative;
+        }
+        .carousel-container::-webkit-scrollbar { display: none; }
+        .carousel-card {
+            flex: 0 0 calc((100% - 60px) / 4); /* 4 cards per row with 20px gap */
+            min-width: 0;
+            aspect-ratio: 16 / 9;
+            background: #1a1f2a;
+            border-radius: 16px;
+            overflow: hidden;
+            position: relative;
+            transition: all 0.4s ease-in-out;
+            box-shadow: 0 8px 20px rgba(0,0,0,0.4);
+            cursor: pointer;
+            scroll-snap-align: start;
+            z-index: 1;
+        }
+        .carousel-card .thumbnail {
+            width: 100%;
+            height: 100%;
+            background-size: cover;
+            background-position:bottom;
+            transition: transform 0.4s ease;
+            position: relative;
+          
+        }
+        .carousel-card .thumbnail::after {
+            content: '';
+            position: absolute;
+            inset: 0;
+            background: rgba(0, 0, 0, 0.5);
+            opacity: 1;
+            transition: 0.4s;
+        }
+        .carousel-card:hover .thumbnail::after { opacity: 0.7; }
+        .carousel-card:hover { transform: scale(1.03); box-shadow: 0 14px 32px rgba(0,0,0,0.7); }
+        .carousel-card:hover .thumbnail { transform: scale(1.02); }
+        .card-hover-info {
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            padding: 16px;
+            background: linear-gradient(0deg, rgba(0,0,0,0.7) 0%, transparent);
+            z-index: 2;
+            color: #fff;
+            display: flex;
+            flex-direction: column;
+            gap: 2px;
+        }
+        .card-hover-info .play-icon { font-size: 2rem; color: #fff; margin-bottom: 4px; }
+        .card-hover-info .meta { font-size: 0.7rem; opacity: 0.9; }
+
+        .carousel-arrows {
+            position: absolute;
+            top: 50%;
+            width: calc(100% - 0px);
+            transform: translateY(-50%);
+            display: flex;
+            justify-content: space-between;
+            pointer-events: none;
+            left: 0;
+            right: 0;
+            padding: 0 4px;
+            z-index: 10;
+        }
+        .carousel-arrows button {
+            pointer-events: auto;
+            background: rgba(10,15,30,0.7);
+            backdrop-filter: blur(8px);
+            border: none;
+            color: #fff;
+            font-size: 1.8rem;
+            padding: 6px 14px;
+            border-radius: 60px;
+            transition: 0.2s;
+            cursor: pointer;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.3);
+            font-weight: 700;
+        }
+        .carousel-arrows button:hover { background: #1a5fd0; }
+        .carousel-arrows .left-arrow {
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.3s;
+        }
+        .carousel-arrows .left-arrow.visible {
+            opacity: 1;
+            pointer-events: auto;
+        }
+        .carousel-arrows .right-arrow {
+            opacity: 1;
+            pointer-events: auto;
+        }
+
+        /* FLOATING EXPANDED CARD */
+        #floating-card {
+            position: fixed;
+            width: 400px;
+            height: 420px;
+            border-radius: 20px;
+            background: #16284A;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.45);
+            z-index: 9999;
+            pointer-events: auto;
+            overflow: hidden;
+            display: none;
+            opacity: 0;
+            transform: scale(0.8);
+            transition: opacity 0.35s ease, transform 0.35s cubic-bezier(0.23, 1, 0.32, 1);
+            flex-direction: column;
+        }
+        #floating-card.visible {
+            display: flex;
+            opacity: 1;
+            transform: scale(1);
+        }
+        #floating-card .thumb {
+            flex: 0 0 52%;
+            width: 100%;
+            background-size: cover;
+            background-position: center;
+            position: relative;
+        }
+        #floating-card .thumb::after {
+            content: '';
+            position: absolute;
+            inset: 0;
+            background: rgba(0,0,0,0.2);
+        }
+        #floating-card .thumb .play-overlay {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            font-size: 3.2rem;
+            color: #fff;
+            text-shadow: 0 4px 20px rgba(0,0,0,0.6);
+            z-index: 2;
+        }
+        #floating-card .info {
+            flex: 1;
+            padding: 14px 18px 16px;
+            display: flex;
+            flex-direction: column;
+            gap: 5px;
+            color: #e6edf5;
+            overflow: hidden;
+            min-height: 0;
+        }
+        #floating-card .info .title {
+            font-size: 1.25rem;
+            font-weight: 700;
+            line-height: 1.3;
+            color: #fff;
+            display: block;
+            overflow: visible;
+            white-space: normal;
+            word-wrap: break-word;
+        }
+        #floating-card .info .meta {
+            font-size: 0.75rem;
+            color: #a0b6d0;
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+        #floating-card .info .actions {
+            display: flex;
+            gap: 8px;
+            flex-wrap: wrap;
+            margin: 3px 0;
+        }
+        #floating-card .info .actions button {
+            padding: 4px 14px;
+            border-radius: 40px;
+            border: none;
+            font-weight: 600;
+            font-size: 0.7rem;
+            cursor: pointer;
+            transition: 0.2s;
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+        }
+        #floating-card .info .actions .play-btn {
+            background: #1a5fd0;
+            color: #fff;
+        }
+        #floating-card .info .actions .play-btn:hover { background: #2f72e0; }
+        #floating-card .info .actions .sec-btn {
+            background: rgba(255,255,255,0.08);
+            color: #fff;
+            border: 1px solid #3b4b62;
+        }
+        #floating-card .info .actions .sec-btn:hover { background: rgba(255,255,255,0.16); }
+        #floating-card .info .desc {
+            font-size: 0.78rem;
+            line-height: 1.4;
+            color: #ccd8e6;
+            display: -webkit-box;
+            -webkit-line-clamp: 3;
+            -webkit-box-orient: vertical;
+            overflow: hidden;
+            max-height: 4.2em;
+            margin: 2px 0;
+        }
+        #floating-card .info .learn-more {
+            margin-top: auto;
+            padding: 5px 0;
+            text-align: center;
+            background: rgba(255,255,255,0.05);
+            border-radius: 40px;
+            font-weight: 600;
+            font-size: 0.75rem;
+            color: #8ab0ff;
+            cursor: pointer;
+            transition: 0.2s;
+            border: 1px solid transparent;
+            width: 100%;
+        }
+        #floating-card .info .learn-more:hover {
+            background: rgba(26, 95, 208, 0.2);
+            border-color: #1a5fd0;
+        }
+
+        .events-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 24px;
+            margin: 16px 0;
+        }
+        .event-block {
+            display: grid;
+            grid-template-columns: 40% 60%;
+            background: transparent;
+            border-radius: 20px;
+            overflow: hidden;
+          
+        }
+
+        .event-block:hover{
+            border: 2px solid #071B3B;
+        }
+        .event-block .event-img {
+            width: 100%;
+            height: 100%;
+            min-height: 160px;
+            background-size: cover;
+            background-position: center;
+        }
+        .event-block .event-details {
+            padding: 16px 20px;
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+            background: transparent;
+        }
+        .event-details h4 { font-size: 1.2rem; font-weight: 700; }
+        .event-details .date-venue { color: #8ab0ff; font-weight: 500; font-size: 0.85rem; }
+        .event-details .desc { color: #bcc9db; font-size: 0.9rem; line-height: 1.4; }
+        .event-details .actions { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 4px; }
+        .event-details .actions button { padding: 6px 18px; font-size: 0.8rem; }
+
+        .footer {
+            background:#071B3B ;
+            color: #fff;
+            padding: 40px 40px 20px;
+            margin-top: 32px;
+        }
+        .footer-grid {
+            display: grid;
+            grid-template-columns: 2fr 1fr 1fr 1fr 1.5fr;
+            gap: 32px;
+        }
+        .footer-grid h5 { font-weight: 700; margin-bottom: 10px; font-size: 1rem; }
+        .footer-grid a, .footer-grid p { color: #fff; text-decoration: none; font-size: 0.9rem; line-height: 1.8; }
+        .footer-grid i { margin-right: 8px; }
+        .footer-bottom {
+            border-top: 1px solid rgba(0,0,0,0.08);
+            margin-top: 28px;
+            padding-top: 20px;
+            display: flex;
+            justify-content: space-between;
+            font-size: 0.85rem;
+            color: #fff;
+        }
+
+        /* RESPONSIVE */
+        @media (max-width: 1024px) {
+            .nav-left { gap: 40px; }
+            .nav-links { gap: 12px; }
+            .nav-links li a { padding: 6px 12px; font-size: 0.85rem; }
+            .carousel-card { flex: 0 0 calc((100% - 30px) / 3); } /* 3 cards on tablet */
+            .footer-grid { grid-template-columns: 1fr 1fr; }
+            .events-grid { grid-template-columns: 1fr; }
+            .carousel-wrapper { padding: 0 40px; }
+            .channel-item { flex: 0 0 110px; min-width: 100px; height: 56px; }
+            .channel-item .icon { font-size: 1.1rem; }
+            .channel-item .label { font-size: 0.7rem; }
+            .hero-content h1.great-vibes { font-size: 3.6rem; }
+            #floating-card { width: 360px; height: 390px; }
+        }
+
+        @media (max-width: 768px) {
+            .navbar { padding: 0 16px; height: 64px; }
+            .nav-left { gap: 16px; }
+            .nav-links { display: none; }
+            .hamburger { display: flex; }
+            .mobile-nav-overlay.active { display: flex; }
+            .nav-right .signin-btn { padding: 6px 14px; font-size: 0.75rem; }
+            .nav-right i { font-size: 1rem; }
+            .hero { height: 480px; }
+            .hero-content { bottom: 130px; left: 24px; }
+            .hero-content h1 { font-size: 2.2rem; }
+            .hero-content h1.great-vibes { font-size: 3rem; }
+            .channel-nav { height: 90px; }
+            .channel-item { flex: 0 0 100px; min-width: 90px; height: 50px; }
+            .channel-item .icon { font-size: 1rem; }
+            .channel-item .label { font-size: 0.65rem; }
+            .channel-item .sub { font-size: 0.5rem; }
+            .carousel-wrapper { padding: 0 30px; }
+            .carousel-card { flex: 0 0 calc((100% - 20px) / 2); } /* 2 cards on mobile */
+            .event-block { grid-template-columns: 1fr; }
+            .event-block .event-img { min-height: 140px; }
+            .hero-dots { bottom: 110px; left: 24px; }
+            #floating-card { width: 320px; height: 360px; }
+        }
+
+        @media (max-width: 640px) {
+            .navbar { padding: 0 12px; height: 56px; }
+            .nav-left { gap: 10px; }
+            .logo img { height: 28px; }
+            .nav-right .signin-btn { padding: 4px 12px; font-size: 0.65rem; }
+            .nav-right i { font-size: 0.9rem; }
+            .nav-right { gap: 12px; }
+            .hero { height: 420px; }
+            .hero-content { bottom: 110px; left: 16px; max-width: 90%; }
+            .hero-content h1 { font-size: 1.8rem; }
+            .hero-content h1.great-vibes { font-size: 2.4rem; }
+            .hero-content p { font-size: 0.85rem; max-width: 100%; }
+            .hero-buttons .btn-primary, .hero-buttons .btn-secondary { padding: 8px 18px; font-size: 0.8rem; }
+            .channel-nav { height: 80px; padding: 0 10px; }
+            .channel-scroll { gap: 10px; justify-content: flex-start; }
+            .channel-item { flex: 0 0 85px; min-width: 80px; height: 44px; padding: 4px 6px; }
+            .channel-item .icon { font-size: 0.9rem; }
+            .channel-item .label { font-size: 0.6rem; }
+            .channel-item .sub { font-size: 0.45rem; }
+            .carousel-card { flex: 0 0 calc(100% - 8px); } /* 1 card on very small screens */
+            .section { padding: 16px 12px; }
+            .carousel-wrapper { padding: 0 20px; }
+            .carousel-arrows button { font-size: 1.2rem; padding: 4px 10px; }
+            .events-grid { grid-template-columns: 1fr; gap: 16px; }
+            .hero-dots { bottom: 100px; left: 16px; }
+            .hero-dots span { width: 8px; height: 8px; }
+            .hero-dots span.active { width: 20px; }
+            #floating-card { width: 280px; height: 330px; }
+            #floating-card .info .title { font-size: 1.05rem; }
+            #floating-card .info .desc { font-size: 0.72rem; }
+            .mobile-nav-links li a { font-size: 1.4rem; padding: 8px 20px; }
+        }
+    </style>
+</head>
+<body>
+
+<!-- HEADER — fully responsive -->
+<header class="navbar" id="navbar">
+    <div class="nav-inner">
+        <div class="nav-left">
+            <div class="logo">
+                <img src="images\clear-African Diaspora Channels Logo-Picsart-BackgroundRemover.jpg">
+            </div>
+            <ul class="nav-links">
+                <li><a href="#" class="active">Home</a></li>
+                <li><a href="#">Shows</a></li>
+                <li><a href="#">Live</a></li>
+                <li><a href="#">Events</a></li>
+            </ul>
+        </div>
+        <div class="nav-right">
+            <i class="fas fa-search"></i>
+            <button class="signin-btn">Sign In</button>
+            <button class="hamburger" id="hamburger" aria-label="Toggle menu">
+                <span></span>
+                <span></span>
+                <span></span>
+            </button>
+        </div>
+    </div>
+</header>
+
+<!-- Mobile Navigation Overlay -->
+<div class="mobile-nav-overlay" id="mobileNavOverlay">
+    <ul class="mobile-nav-links">
+        <li><a href="#" class="active">Home</a></li>
+        <li><a href="#">Shows</a></li>
+        <li><a href="#">Live</a></li>
+        <li><a href="#">Events</a></li>
+        <li><a href="#" style="font-size:1.2rem; margin-top:20px; border:1px solid rgba(255,255,255,0.2); padding:10px 40px;">Sign In</a></li>
+    </ul>
+</div>
+
+<!-- HERO with Movie & Show Posters -->
+<section class="hero" id="hero">
+    <div class="hero-slider" id="heroSlider">
+        <div class="hero-slide active" data-index="0" style="background-image: url('images/ChatGPT Image Jul 11, 2026, 11_16_18 AM.png');">
+            <div class="overlay"></div>
+            <div class="hero-content">
+                <span class="badge">NOW STREAMING</span>
+                <h1 class="great-vibes">Legacy of Light</h1>
+                <p>In a world divided, one family's journey redefines hope.</p>
+                <div class="hero-buttons">
+                    <button class="btn-primary"><i class="fas fa-play"></i> Watch Now</button>
+                    <button class="btn-secondary"><i class="fas fa-info-circle"></i> More Info</button>
+                </div>
+            </div>
+        </div>
+        <div class="hero-slide video-slide" data-index="1">
+            <video muted loop playsinline>
+                <source src="https://www.w3schools.com/html/mov_bbb.mp4" type="video/mp4">
+                Your browser does not support the video tag.
+            </video>
+            <div class="overlay"></div>
+            <div class="hero-content">
+                <span class="badge">NOW PLAYING</span>
+                <h1>Beyond the Stars</h1>
+                <p>Explore the unknown in this thrilling space saga.</p>
+                <div class="hero-buttons">
+                    <button class="btn-primary"><i class="fas fa-play"></i> Watch Now</button>
+                    <button class="btn-secondary"><i class="fas fa-info-circle"></i> More Info</button>
+                </div>
+            </div>
+        </div>
+        <div class="hero-slide" data-index="2" style="background-image: url('images/ChatGPT Image Jul 11, 2026, 11_47_23 AM.png');">
+            <div class="overlay"></div>
+            <div class="hero-content">
+                <span class="badge">COMEDY</span>
+                <h1>Laugh Out Loud</h1>
+                <p>The funniest show of the year is here.</p>
+                <div class="hero-buttons">
+                    <button class="btn-primary"><i class="fas fa-play"></i> Watch Now</button>
+                    <button class="btn-secondary"><i class="fas fa-info-circle"></i> More Info</button>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="hero-nav">
+        <button id="heroPrev"><i class="fas fa-chevron-left"></i></button>
+        <button id="heroNext"><i class="fas fa-chevron-right"></i></button>
+    </div>
+    <div class="hero-dots" id="heroDots">
+        <span class="active" data-index="0"></span>
+        <span data-index="1"></span>
+        <span data-index="2"></span>
+    </div>
+
+    <div class="channel-nav">
+        <div class="channel-scroll" id="channelScroll">
+            <div class="channel-item active" data-channel="news" data-href="/news">
+                
+                <span class="label">News</span>
+                <span class="sub">Channel</span>
+            </div>
+            <div class="channel-item" data-channel="movies" data-href="/movies">
+               
+                <span class="label">Movies</span>
+                <span class="sub">Channel</span>
+            </div>
+            <div class="channel-item" data-channel="comedy" data-href="/comedy">
+                
+                <span class="label">Comedy</span>
+                <span class="sub">Channel</span>
+            </div>
+            <div class="channel-item" data-channel="lease" data-href="/lease">
+               
+                <span class="label">Lease</span>
+                <span class="sub">Channel</span>
+            </div>
+<div class="channel-item" data-channel="lease" data-href="/lease">
+               
+                <span class="label">Podcast</span>
+                <span class="sub">Channel</span>
+            </div>
+
+            <div class="channel-item" data-channel="faith" data-href="/faith">
+                <span class="icon"></span>
+                <span class="label">Faith</span>
+                <span class="sub">Channel</span>
+            </div>
+        </div>
+    </div>
+</section>
+
+<div id="app">
+    <section class="section">
+        <div class="section-header"><h2>Playing Now</h2><a href="#">View All →</a></div>
+        <div class="carousel-wrapper">
+            <div class="carousel-container" id="carousel1">
+                <div class="carousel-card" data-title="Dune: Part Two" data-genre="Sci-Fi, Adventure" data-duration="2h 46min" data-desc="Paul Atreides continues his journey across the desert planet of Arrakis, seeking revenge against those who destroyed his family." data-img="https://image.tmdb.org/t/p/w500/8b8R8l88Qje9dn9fp8yB2ZCFuCU.jpg">
+                    <div class="thumbnail" style="background-image: url('images/Screenshot_20260514-170649.jpg');"></div>
+                    <div class="card-hover-info"><span class="play-icon"><i class="fas fa-play-circle"></i></span><span>2h 46min</span><span>Sci-Fi</span></div>
+                </div>
+                <div class="carousel-card" data-title="The Batman" data-genre="Action, Crime" data-duration="2h 56min" data-desc="When a sadistic serial killer begins murdering key political figures in Gotham, Batman is forced to investigate the city's hidden corruption." data-img="https://image.tmdb.org/t/p/w500/74xTEgt7R36Fpooo50r9T25onhq.jpg">
+                    <div class="thumbnail" style="background-image: url('images/Screenshot_20260514-170649.jpg');"></div>
+                    <div class="card-hover-info"><span class="play-icon"><i class="fas fa-play-circle"></i></span><span>2h 56min</span><span>Action</span></div>
+                </div>
+                <div class="carousel-card" data-title="The Holdovers" data-genre="Comedy, Drama" data-duration="2h 13min" data-desc="A curmudgeonly instructor at a New England prep school is forced to remain on campus during Christmas break to babysit the handful of students with nowhere to go." data-img="https://image.tmdb.org/t/p/w500/mbZ01dJPTEeojIX3cY0JZgyw4I1.jpg">
+                    <div class="thumbnail" style="background-image: url('images/Screenshot_20260514-170649.jpg');"></div>
+                    <div class="card-hover-info"><span class="play-icon"><i class="fas fa-play-circle"></i></span><span>2h 13min</span><span>Comedy</span></div>
+                </div>
+                <div class="carousel-card" data-title="Oppenheimer" data-genre="Biography, Drama" data-duration="3h 00min" data-desc="The story of J. Robert Oppenheimer and his role in the development of the atomic bomb." data-img="https://image.tmdb.org/t/p/w500/8Gxv8gSFCU0XGDykEGv7zR1n2ua.jpg">
+                    <div class="thumbnail" style="background-image: url('images/Screenshot_20260514-170649.jpg');"></div>
+                    <div class="card-hover-info"><span class="play-icon"><i class="fas fa-play-circle"></i></span><span>3h 00min</span><span>Drama</span></div>
+                </div>
+                <div class="carousel-card" data-title="Barbie" data-genre="Comedy, Adventure" data-duration="1h 54min" data-desc="Barbie and Ken are having the time of their lives in the colorful and seemingly perfect world of Barbie Land." data-img="https://image.tmdb.org/t/p/w500/iuFNMS8U5cb6xfzi51Dbkovj7vM.jpg">
+                    <div class="thumbnail" style="background-image: url('images/Screenshot_20260514-170649.jpg');"></div>
+                    <div class="card-hover-info"><span class="play-icon"><i class="fas fa-play-circle"></i></span><span>1h 54min</span><span>Comedy</span></div>
+                </div>
+                <div class="carousel-card" data-title="Poor Things" data-genre="Sci-Fi, Drama" data-duration="2h 21min" data-desc="The incredible tale about the fantastical evolution of Bella Baxter, a young woman brought back to life by the brilliant and unorthodox scientist Dr. Godwin Baxter." data-img="https://image.tmdb.org/t/p/w500/4lB6FQXgFJssZZrOiwPwM0jASoI.jpg">
+                    <div class="thumbnail" style="background-image: url('images/Screenshot_20260514-170649.jpg');"></div>
+                    <div class="card-hover-info"><span class="play-icon"><i class="fas fa-play-circle"></i></span><span>2h 21min</span><span>Sci-Fi</span></div>
+                </div>
+            </div>
+            <div class="carousel-arrows">
+                <button class="left-arrow" id="left1"><i class="fas fa-chevron-left"></i></button>
+                <button class="right-arrow" id="right1"><i class="fas fa-chevron-right"></i></button>
+            </div>
+        </div>
+    </section>
+
+    <section class="section">
+        <div class="section-header"><h2>TV is Better Together</h2><a href="#">View All →</a></div>
+        <div class="carousel-wrapper">
+            <div class="carousel-container" id="carousel2">
+                <div class="carousel-card" data-title="The Last of Us" data-genre="Drama, Sci-Fi" data-duration="1h 00min" data-desc="After a global pandemic destroys civilization, a hardened survivor takes charge of a 14-year-old girl who may be humanity's last hope." data-img="https://image.tmdb.org/t/p/w500/uKvVjHNqB5VmOrbxqR2EG7lC6LN.jpg">
+                    <div class="thumbnail" style="background-image: url('images/Screenshot_20260514-170649.jpg');"></div>
+                    <div class="card-hover-info"><span class="play-icon"><i class="fas fa-play-circle"></i></span><span>E1 · 60min</span><span>Drama</span></div>
+                </div>
+                <div class="carousel-card" data-title="True Detective" data-genre="Crime, Mystery" data-duration="1h 00min" data-desc="Anthology series in which police investigations unearth the personal and professional secrets of those involved, both within and outside the law." data-img="https://image.tmdb.org/t/p/w500/uA2jWc6nq0OJ5VMPDLnI5nEd9P0.jpg">
+                    <div class="thumbnail" style="background-image: url('images/Screenshot_20260514-170649.jpg');"></div>
+                    <div class="card-hover-info"><span class="play-icon"><i class="fas fa-play-circle"></i></span><span>E3 · 60min</span><span>Crime</span></div>
+                </div>
+                <div class="carousel-card" data-title="Abbott Elementary" data-genre="Comedy" data-duration="22min" data-desc="A group of dedicated, passionate teachers — and a slightly tone-deaf principal — are brought together in a Philadelphia public school." data-img="https://image.tmdb.org/t/p/w500/2YgHt2VagrY4nTwh2vg44QhtXOx.jpg">
+                    <div class="thumbnail" style="background-image: url('images/Screenshot_20260514-170649.jpg');"></div>
+                    <div class="card-hover-info"><span class="play-icon"><i class="fas fa-play-circle"></i></span><span>E7 · 22min</span><span>Comedy</span></div>
+                </div>
+                <div class="carousel-card" data-title="The Bear" data-genre="Comedy, Drama" data-duration="35min" data-desc="A young chef from the fine dining world returns to Chicago to run his family's Italian beef sandwich shop." data-img="https://image.tmdb.org/t/p/w500/7I6VUdPj6tQECNHdviJkUHD2uEA.jpg">
+                    <div class="thumbnail" style="background-image: url('images/Screenshot_20260514-170649.jpg');"></div>
+                    <div class="card-hover-info"><span class="play-icon"><i class="fas fa-play-circle"></i></span><span>E5 · 35min</span><span>Drama</span></div>
+                </div>
+                <div class="carousel-card" data-title="Succession" data-genre="Drama" data-duration="1h 00min" data-desc="The Roy family is known for controlling the biggest media and entertainment company in the world. However, their world changes when their father steps down." data-img="https://image.tmdb.org/t/p/w500/kVn4R9ei9gOyaPaUyGmI4LB29WR.jpg">
+                    <div class="thumbnail" style="background-image: url'images/Screenshot_20260514-170649.jpg'();"></div>
+                    <div class="card-hover-info"><span class="play-icon"><i class="fas fa-play-circle"></i></span><span>E8 · 60min</span><span>Drama</span></div>
+                </div>
+            </div>
+            <div class="carousel-arrows">
+                <button class="left-arrow" id="left2"><i class="fas fa-chevron-left"></i></button>
+                <button class="right-arrow" id="right2"><i class="fas fa-chevron-right"></i></button>
+            </div>
+        </div>
+    </section>
+</div>
+
+<section class="section">
+    <div class="section-header"><h2>Upcoming Events</h2><a href="#">View All →</a></div>
+    <div class="events-grid">
+        <div class="event-block">
+            <div class="event-img" style="background-image: url('https://images.unsplash.com/photo-1492684223066-81342ee5ff30?w=400&h=250&fit=crop&crop=center');"></div>
+            <div class="event-details">
+                <h4>Summer Showcase</h4>
+                <div class="date-venue"><i class="far fa-calendar-alt"></i> July 15, 2026 · 7:00 PM  <i class="fas fa-map-marker-alt"></i> Provo Hall</div>
+                <div class="desc">An exclusive night of premieres, interviews, and behind-the-scenes access.</div>
+                <div class="actions"><button class="btn-primary" style="padding:6px 18px; font-size:0.8rem;">Register</button><button class="btn-secondary" style="background:rgba(255,255,255,0.08); padding:6px 18px; font-size:0.8rem;">Learn More</button></div>
+            </div>
+        </div>
+        <div class="event-block">
+            <div class="event-img" style="background-image: url('https://images.unsplash.com/photo-1505373877841-8d25f7d46678?w=400&h=250&fit=crop&crop=center');"></div>
+            <div class="event-details">
+                <h4>Fall Premiere</h4>
+                <div class="date-venue"><i class="far fa-calendar-alt"></i> Sept 5, 2026 · 6:30 PM  <i class="fas fa-map-marker-alt"></i> SLC Theater</div>
+                <div class="desc">Be the first to see the new season with cast Q&A and exclusive clips.</div>
+                <div class="actions"><button class="btn-primary" style="padding:6px 18px; font-size:0.8rem;">Register</button><button class="btn-secondary" style="background:rgba(255,255,255,0.08); padding:6px 18px; font-size:0.8rem;">Learn More</button></div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<footer class="footer">
+    <div class="footer-grid">
+        <div><h5>Stream</h5><p style="max-width:260px;">Cinematic stories, timeless moments. Discover your next favorite show.</p></div>
+        <div><h5>Quick Links</h5><a>Shows</a><a>Movies</a><a>Live TV</a><a>Events</a></div>
+        <div><h5>About</h5><a>Support</a><a>FAQ</a><a>Accessibility</a></div>
+        <div><h5>Privacy</h5><a>Terms</a><a>Privacy Policy</a><a>Cookies</a></div>
+        <div><h5>Newsletter</h5><p style="display:flex;gap:12px;"><i class="fab fa-facebook"></i><i class="fab fa-twitter"></i><i class="fab fa-instagram"></i><i class="fab fa-youtube"></i></p></div>
+    </div>
+    <div class="footer-bottom"><span>© 2026 Stream. All rights reserved.</span><span>Language · Back to Top ↑</span></div>
+</footer>
+
+<!-- FLOATING CARD -->
+<div id="floating-card">
+    <div class="thumb" id="floatThumb">
+        <span class="play-overlay"><i class="fas fa-play-circle"></i></span>
+    </div>
+    <div class="info">
+        <div class="title" id="floatTitle">Title</div>
+        <div class="meta" id="floatMeta"><span>Genre</span> <span>•</span> <span>Duration</span></div>
+        <div class="actions">
+            <button class="play-btn"><i class="fas fa-play"></i> Play</button>
+            <button class="sec-btn"><i class="fas fa-share-alt"></i> Share</button>
+            <button class="sec-btn"><i class="fas fa-heart"></i> Follow</button>
+        </div>
+        <div class="desc" id="floatDesc">Description goes here.</div>
+        <button class="learn-more">Learn More →</button>
+    </div>
+</div>
+
+<script>
+    (function() {
+        // Navbar scroll
+        var navbar = document.getElementById('navbar');
+        window.addEventListener('scroll', function() {
+            if (window.scrollY > 80) navbar.classList.add('scrolled');
+            else navbar.classList.remove('scrolled');
+        });
+
+        // HAMBURGER MENU
+        var hamburger = document.getElementById('hamburger');
+        var mobileOverlay = document.getElementById('mobileNavOverlay');
+        var mobileLinks = mobileOverlay.querySelectorAll('a');
+
+        hamburger.addEventListener('click', function() {
+            this.classList.toggle('active');
+            mobileOverlay.classList.toggle('active');
+            document.body.style.overflow = mobileOverlay.classList.contains('active') ? 'hidden' : '';
+        });
+
+        mobileLinks.forEach(function(link) {
+            link.addEventListener('click', function() {
+                hamburger.classList.remove('active');
+                mobileOverlay.classList.remove('active');
+                document.body.style.overflow = '';
+                document.querySelectorAll('.nav-links a, .mobile-nav-links a').forEach(function(l) {
+                    l.classList.remove('active');
+                });
+                this.classList.add('active');
+                var desktopLink = document.querySelector('.nav-links a[href="' + this.getAttribute('href') + '"]');
+                if (desktopLink) desktopLink.classList.add('active');
+            });
+        });
+
+        // Hero slider with crossfade
+        var slides = document.querySelectorAll('.hero-slide');
+        var dots = document.querySelectorAll('#heroDots span');
+        var prevBtn = document.getElementById('heroPrev');
+        var nextBtn = document.getElementById('heroNext');
+        var currentSlide = 0;
+        var totalSlides = slides.length;
+        var slideInterval;
+        var videoElement = document.querySelector('.hero-slide.video-slide video');
+
+        function goToSlide(index) {
+            if (index < 0) index = totalSlides - 1;
+            if (index >= totalSlides) index = 0;
+            
+            slides.forEach(function(slide) {
+                slide.classList.remove('active');
+            });
+            
+            slides[index].classList.add('active');
+            currentSlide = index;
+            
+            dots.forEach(function(dot, i) {
+                dot.classList.toggle('active', i === currentSlide);
+            });
+            
+            if (videoElement) {
+                if (index === 1) {
+                    videoElement.play().catch(function(err) {
+                        console.log('Video play error:', err);
+                    });
+                } else {
+                    videoElement.pause();
+                }
+            }
+        }
+
+        function nextSlide() {
+            goToSlide(currentSlide + 1);
+        }
+
+        function prevSlide() {
+            goToSlide(currentSlide - 1);
+        }
+
+        function startAutoplay() {
+            if (slideInterval) clearInterval(slideInterval);
+            slideInterval = setInterval(nextSlide, 6000);
+        }
+
+        function stopAutoplay() {
+            if (slideInterval) {
+                clearInterval(slideInterval);
+                slideInterval = null;
+            }
+        }
+
+        function initVideo() {
+            if (videoElement && currentSlide === 1) {
+                videoElement.play().catch(function(err) {
+                    console.log('Initial video play error:', err);
+                    setTimeout(function() {
+                        videoElement.play().catch(function() {});
+                    }, 500);
+                });
+            }
+        }
+
+        prevBtn.addEventListener('click', function() {
+            stopAutoplay();
+            prevSlide();
+            startAutoplay();
+        });
+
+        nextBtn.addEventListener('click', function() {
+            stopAutoplay();
+            nextSlide();
+            startAutoplay();
+        });
+
+        dots.forEach(function(dot, i) {
+            dot.addEventListener('click', function() {
+                stopAutoplay();
+                goToSlide(i);
+                startAutoplay();
+            });
+        });
+
+        var hero = document.getElementById('hero');
+        hero.addEventListener('mouseenter', stopAutoplay);
+        hero.addEventListener('mouseleave', startAutoplay);
+
+        var touchStartX = 0;
+        var touchEndX = 0;
+        
+        hero.addEventListener('touchstart', function(e) {
+            touchStartX = e.changedTouches[0].screenX;
+        }, { passive: true });
+        
+        hero.addEventListener('touchend', function(e) {
+            touchEndX = e.changedTouches[0].screenX;
+            var diff = touchStartX - touchEndX;
+            if (Math.abs(diff) > 50) {
+                stopAutoplay();
+                if (diff > 0) {
+                    nextSlide();
+                } else {
+                    prevSlide();
+                }
+                startAutoplay();
+            }
+        }, { passive: true });
+
+        goToSlide(0);
+        startAutoplay();
+        setTimeout(initVideo, 300);
+
+        // Carousel arrows
+        function setupCarousel(containerId, leftId, rightId) {
+            var container = document.getElementById(containerId);
+            var leftBtn = document.getElementById(leftId);
+            var rightBtn = document.getElementById(rightId);
+            if (!container || !leftBtn || !rightBtn) return;
+
+            function updateArrows() {
+                var scrollLeft = container.scrollLeft;
+                leftBtn.classList.toggle('visible', scrollLeft > 10);
+            }
+
+            container.addEventListener('scroll', updateArrows);
+            window.addEventListener('resize', updateArrows);
+            setTimeout(updateArrows, 100);
+
+            leftBtn.addEventListener('click', function() {
+                container.scrollBy({ left: -320, behavior: 'smooth' });
+            });
+            rightBtn.addEventListener('click', function() {
+                container.scrollBy({ left: 320, behavior: 'smooth' });
+            });
+        }
+
+        setupCarousel('carousel1', 'left1', 'right1');
+        setupCarousel('carousel2', 'left2', 'right2');
+
+        // FLOATING CARD LOGIC
+        var floatingCard = document.getElementById('floating-card');
+        var floatThumb = document.getElementById('floatThumb');
+        var floatTitle = document.getElementById('floatTitle');
+        var floatMeta = document.getElementById('floatMeta');
+        var floatDesc = document.getElementById('floatDesc');
+        var activeCard = null;
+
+        function getCardData(card) {
+            var img = card.dataset.img ||'images/Screenshot_20260514-170649.jpg' ;
+            return {
+                title: card.dataset.title || 'Untitled',
+                genre: card.dataset.genre || 'Drama',
+                duration: card.dataset.duration || '45 min',
+                desc: card.dataset.desc || 'No description available.',
+                img: img
+            };
+        }
+
+        function positionFloatingCard(card) {
+            var rect = card.getBoundingClientRect();
+            var cardWidth = rect.width;
+            var cardHeight = rect.height;
+            var targetWidth = 400;
+            var targetHeight = 420;
+
+            if (window.innerWidth < 640) {
+                targetWidth = 280;
+                targetHeight = 330;
+            } else if (window.innerWidth < 768) {
+                targetWidth = 320;
+                targetHeight = 360;
+            } else if (window.innerWidth < 1024) {
+                targetWidth = 360;
+                targetHeight = 390;
+            }
+
+            var left = rect.left + (cardWidth - targetWidth) / 2;
+            var top = rect.top + (cardHeight - targetHeight) / 2;
+
+            left = Math.max(10, Math.min(left, window.innerWidth - targetWidth - 10));
+            top = Math.max(10, Math.min(top, window.innerHeight - targetHeight - 10));
+
+            floatingCard.style.left = left + 'px';
+            floatingCard.style.top = top + 'px';
+            floatingCard.style.width = targetWidth + 'px';
+            floatingCard.style.height = targetHeight + 'px';
+        }
+
+        function showFloatingCard(card) {
+            var data = getCardData(card);
+
+            floatThumb.style.backgroundImage = 'url(' + data.img + ')';
+            floatThumb.style.backgroundSize = 'cover';
+            floatThumb.style.backgroundPosition = 'center';
+            floatTitle.textContent = data.title;
+            floatMeta.innerHTML = '<span>' + data.genre + '</span> <span>•</span> <span>' + data.duration + '</span>';
+            floatDesc.textContent = data.desc;
+
+            positionFloatingCard(card);
+            floatingCard.classList.add('visible');
+            activeCard = card;
+        }
+
+        function hideFloatingCard() {
+            floatingCard.classList.remove('visible');
+            activeCard = null;
+        }
+
+        document.querySelectorAll('.carousel-card').forEach(function(card) {
+            card.addEventListener('click', function(e) {
+                e.stopPropagation();
+
+                if (activeCard === card) {
+                    hideFloatingCard();
+                    return;
+                }
+
+                showFloatingCard(card);
+            });
+        });
+
+        document.addEventListener('click', function(e) {
+            if (activeCard && !e.target.closest('.carousel-card') && !e.target.closest('#floating-card')) {
+                hideFloatingCard();
+            }
+        });
+
+        window.addEventListener('resize', function() {
+            if (activeCard) {
+                positionFloatingCard(activeCard);
+            }
+        });
+
+        window.addEventListener('scroll', function() {
+            if (activeCard) {
+                positionFloatingCard(activeCard);
+            }
+        });
+
+        floatingCard.querySelector('.learn-more').addEventListener('click', function(e) {
+            e.stopPropagation();
+            if (activeCard) {
+                alert('Navigating to: ' + (activeCard.dataset.title || 'details'));
+                hideFloatingCard();
+            }
+        });
+
+        floatingCard.querySelector('.play-btn').addEventListener('click', function(e) {
+            e.stopPropagation();
+            alert('Playing: ' + (activeCard ? activeCard.dataset.title : 'video'));
+        });
+
+        floatingCard.querySelectorAll('.sec-btn').forEach(function(btn) {
+            btn.addEventListener('click', function(e) {
+                e.stopPropagation();
+                alert(btn.textContent.trim() + ' clicked');
+            });
+        });
+
+        // CHANNEL NAVIGATION
+        var channelItems = document.querySelectorAll('.channel-item');
+        var channelScroll = document.getElementById('channelScroll');
+
+        channelItems.forEach(function(item) {
+            item.addEventListener('click', function(e) {
+                e.stopPropagation();
+                channelItems.forEach(function(ch) { ch.classList.remove('active'); });
+                this.classList.add('active');
+                var href = this.dataset.href || '#';
+                console.log('Navigating to: ' + href);
+            });
+        });
+
+        var isDown = false;
+        var startX;
+        var scrollLeftPos;
+
+        channelScroll.addEventListener('mousedown', function(e) {
+            isDown = true;
+            startX = e.pageX - this.offsetLeft;
+            scrollLeftPos = this.scrollLeft;
+            this.style.cursor = 'grabbing';
+        });
+
+        channelScroll.addEventListener('mouseleave', function() {
+            isDown = false;
+            this.style.cursor = 'grab';
+        });
+
+        channelScroll.addEventListener('mouseup', function() {
+            isDown = false;
+            this.style.cursor = 'grab';
+        });
+
+        channelScroll.addEventListener('mousemove', function(e) {
+            if (!isDown) return;
+            e.preventDefault();
+            var x = e.pageX - this.offsetLeft;
+            var walk = (x - startX) * 1.5;
+            this.scrollLeft = scrollLeftPos - walk;
+        });
+
+        var touchStartXChannel = 0;
+        var touchScrollLeftChannel = 0;
+
+        channelScroll.addEventListener('touchstart', function(e) {
+            touchStartXChannel = e.touches[0].pageX - this.offsetLeft;
+            touchScrollLeftChannel = this.scrollLeft;
+        }, { passive: true });
+
+        channelScroll.addEventListener('touchmove', function(e) {
+            var x = e.touches[0].pageX - this.offsetLeft;
+            var walk = (x - touchStartXChannel) * 1.5;
+            this.scrollLeft = touchScrollLeftChannel - walk;
+        }, { passive: true });
+
+        // Close mobile menu on escape key
+        document.addEventListener('keydown', function(e) {
+            if (e.key === 'Escape' && mobileOverlay.classList.contains('active')) {
+                hamburger.classList.remove('active');
+                mobileOverlay.classList.remove('active');
+                document.body.style.overflow = '';
+            }
+        });
+    })();
+</script>
+</body>
+</html>
